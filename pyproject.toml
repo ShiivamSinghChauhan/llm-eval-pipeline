@@ -1,0 +1,17 @@
+[project]
+name = "llm-eval-pipeline"
+version = "0.1.0"
+description = "CI gate for a RAG assistant: golden set, JevEval grading (accuracy, hallucination, faithfulness, relevancy), latency and cost, run history dashboard"
+requires-python = ">=3.13"
+dependencies = [
+    "deepeval>=4.3.3",
+    "langchain-core>=1.7.7",
+    "langchain-groq>=1.1.3",
+    "langchain-text-splitters>=1.1.3",
+    "pandas>=3.1.1",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.3",
+    "rank-bm25>=0.2.2",
+    "streamlit>=1.67.0",
+    "typesafe-sdk>=0.7.5",
+]

@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.env
+test.ipynb
+runs/*
+!runs/baseline.jsonl
