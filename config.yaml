@@ -1,0 +1,8 @@
+model: qwen/qwen3.8-27b
+reasoning_effort: low
+temperature: 0
+top_k: 5
+chunk_chars: 1200
+price_per_million:
+  input: 0.80
+  output: 4.00
