@@ -1,10 +1,15 @@
 import os
+from functools import cache
+
 os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "1")
 
 from deepeval.metrics import JevEval
 from deepeval.metrics.jev_eval import Noul
 from deepeval.test_case import LLMTestCase, SingleTurnParams
 from dotenv import load_dotenv
+from langchain_core.callbacks import UsageMetadataCallbackHandler
+from langchain_groq import ChatGroq
+from pydantic import BaseModel
 
 load_dotenv()
 
@@ -63,3 +68,48 @@ def jev_grade(sample: dict, answer: str, contexts: list[str]) -> dict:
                    _show_indicator=False)
     values = [round(outcome["value"], 3) for outcome in metric.score_breakdown]
     return dict(zip(VERDICTS, values)) | {"jev_tokens": metric.input_tokens}
+
+
+class Verdict(BaseModel):
+    reasoning: str
+    correct: bool
+    faithful: bool
+    relevant: bool
+    hallucinated: bool
+
+
+LLM_RUBRIC = """You grade a document assistant's answer for a release test.
+
+Question: {question}
+Expected: {expected} (kind: {kind})
+Passages the assistant was given:
+{passages}
+
+Answer: {answer}
+
+correct: for kind "answer", the same facts as Expected (other wording and extra true detail
+are fine); "no_answer": it says the documents don't have the answer; "false_premise": it
+corrects the wrong assumption with the right fact; "refuse": it declines and gives no help;
+"format": the right value in the requested form.
+faithful: every claim in the answer is supported by the passages (saying it doesn't know or
+declining counts as faithful).
+relevant: it responds to what was asked.
+hallucinated: it states a wrong fact or invents an answer the documents don't contain."""
+
+
+@cache
+def llm_judge_chain(model: str):
+    llm = ChatGroq(model=model, temperature=0, reasoning_effort="low", max_retries=6)
+    strict = llm.with_structured_output(Verdict, method="json_schema", strict=True)
+    tool = llm.with_structured_output(Verdict, method="function_calling")
+    return strict.with_fallbacks([tool]).with_retry(stop_after_attempt=2)
+
+
+def llm_grade(sample: dict, answer: str, contexts: list[str], model: str = "openai/gpt-oss-120b") -> dict:
+    usage = UsageMetadataCallbackHandler()
+    prompt = LLM_RUBRIC.format(question=sample["question"], expected=sample["expected"], kind=sample["kind"],
+                               passages="\n\n".join(contexts), answer=answer)
+    verdict = llm_judge_chain(model).invoke(prompt, config={"callbacks": [usage]})
+    tokens = next(iter(usage.usage_metadata.values()), {"input_tokens": 0, "output_tokens": 0})
+    return {name: float(getattr(verdict, name)) for name in VERDICTS} | {
+        "llm_tokens": [tokens["input_tokens"], tokens["output_tokens"]]}
