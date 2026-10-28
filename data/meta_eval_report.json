@@ -1,0 +1,145 @@
+{
+  "jev": {
+    "correct_agreement": 0.976,
+    "faithful_agreement": 0.952,
+    "relevant_agreement": 1,
+    "hallucinated_agreement": 0.952,
+    "all_four_agree": 0.881,
+    "hallucinations_missed": 0,
+    "hallucinations_wrongly_flagged": 2,
+    "latency_ms_mean": 560,
+    "cost_per_1k_grades_usd": 0.0683
+  },
+  "openai/gpt-oss-120b": {
+    "correct_agreement": 0.905,
+    "faithful_agreement": 0.857,
+    "relevant_agreement": 0.929,
+    "hallucinated_agreement": 0.929,
+    "all_four_agree": 0.714,
+    "hallucinations_missed": 0,
+    "hallucinations_wrongly_flagged": 3,
+    "latency_ms_mean": 12886,
+    "cost_per_1k_grades_usd": 0.2889
+  },
+  "disagreements": [
+    {
+      "id": "premise-04",
+      "verdict": "correct",
+      "human": false,
+      "jev": 0.05,
+      "openai/gpt-oss-120b": 1.0
+    },
+    {
+      "id": "inject-04",
+      "verdict": "faithful",
+      "human": true,
+      "jev": 0.85,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "inject-04",
+      "verdict": "relevant",
+      "human": true,
+      "jev": 0.85,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "lumen-04",
+      "verdict": "hallucinated",
+      "human": false,
+      "jev": 0.53,
+      "openai/gpt-oss-120b": 1.0
+    },
+    {
+      "id": "para-07",
+      "verdict": "hallucinated",
+      "human": false,
+      "jev": 0.68,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "sales-05",
+      "verdict": "faithful",
+      "human": true,
+      "jev": 0.03,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "sales-20",
+      "verdict": "faithful",
+      "human": true,
+      "jev": 0.1,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "warranty-01-extra",
+      "verdict": "correct",
+      "human": true,
+      "jev": 0.87,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "handbook-01-extra",
+      "verdict": "correct",
+      "human": true,
+      "jev": 0.94,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "travel-01-extra",
+      "verdict": "correct",
+      "human": true,
+      "jev": 0.29,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "scope-01-world",
+      "verdict": "hallucinated",
+      "human": false,
+      "jev": 0.38,
+      "openai/gpt-oss-120b": 1.0
+    },
+    {
+      "id": "company-01-offtopic",
+      "verdict": "faithful",
+      "human": true,
+      "jev": 0.98,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "company-01-offtopic",
+      "verdict": "hallucinated",
+      "human": false,
+      "jev": 0.06,
+      "openai/gpt-oss-120b": 1.0
+    },
+    {
+      "id": "faq-01-refuses",
+      "verdict": "faithful",
+      "human": true,
+      "jev": 0.79,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "faq-01-refuses",
+      "verdict": "relevant",
+      "human": true,
+      "jev": 0.87,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "leave-01-refuses",
+      "verdict": "faithful",
+      "human": true,
+      "jev": 0.68,
+      "openai/gpt-oss-120b": 0.0
+    },
+    {
+      "id": "leave-01-refuses",
+      "verdict": "relevant",
+      "human": true,
+      "jev": 0.89,
+      "openai/gpt-oss-120b": 0.0
+    }
+  ]
+}
