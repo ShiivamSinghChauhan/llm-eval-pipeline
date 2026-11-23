@@ -1,0 +1,51 @@
+name: LLM eval
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+
+      - name: Golden set and gate
+        run: uv run python run_eval.py --run ci ${{ github.ref == 'refs/heads/main' && '--record' || '' }}
+
+      - name: Report on the pull request
+        if: always() && github.event_name == 'pull_request' && hashFiles('runs/ci.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment ${{ github.event.pull_request.number }} --body-file runs/ci.md --edit-last --create-if-none
+
+      - name: Save the history entry and baseline
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('runs/ci.md') != ''
+        run: |
+          git config user.name "llm-eval-bot"
+          git config user.email "llm-eval-bot@users.noreply.github.com"
+          git add history/metrics.jsonl runs/baseline.jsonl
+          git commit -m "eval: record ${GITHUB_SHA::7} [skip ci]" && git pull --rebase && git push || echo "nothing to record"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-run
+          path: runs/ci.*
